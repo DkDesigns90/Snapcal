@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+    function isValidNum(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+    function isValidInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             isValidInt(data.dailyCalorieGoal, 800, 6000) &&
+             isValidInt(data.dailyWaterGoal, 1, 20) &&
+             isValidInt(data.dailyProteinGoal, 20, 400) &&
+             isValidInt(data.dailyCarbsGoal, 20, 600) &&
+             isValidInt(data.dailyFatGoal, 15, 250) &&
+             data.voiceReadoutEnabled is bool &&
+             data.simpleModeEnabled is bool &&
+             data.preferredGoal in ['LOSE', 'KEEP', 'GAIN'] &&
+             (!('currentWeightKg' in data) || isValidNum(data.currentWeightKg, 20, 350)) &&
+             (!('targetWeightKg' in data) || isValidNum(data.targetWeightKg, 20, 350)) &&
+             (!('healthProfileCompleted' in data) || data.healthProfileCompleted is bool) &&
+             (!('ageYears' in data) || isValidInt(data.ageYears, 10, 120)) &&
+             (!('heightCm' in data) || isValidInt(data.heightCm, 100, 250)) &&
+             (!('biologicalSex' in data) || data.biologicalSex in ['MALE', 'FEMALE', 'OTHER']) &&
+             (!('activityLevel' in data) || data.activityLevel in ['LOW', 'LIGHT', 'ACTIVE', 'VERY_ACTIVE']) &&
+             (!('healthConditions' in data) || (data.healthConditions is list && data.healthConditions.size() <= 16)) &&
+             (!('skinGoals' in data) || (data.skinGoals is list && data.skinGoals.size() <= 8)) &&
+             (!('hairGoals' in data) || (data.hairGoals is list && data.hairGoals.size() <= 8)) &&
+             (!('sleepHours' in data) || isValidNum(data.sleepHours, 2, 16)) &&
+             (!('stressLevel' in data) || data.stressLevel in ['LOW', 'MEDIUM', 'HIGH']) &&
+             (!('aiHealthSummary' in data) || (data.aiHealthSummary is string && data.aiHealthSummary.size() <= 400)) &&
+             (!('aiLifestylePlan' in data) || (data.aiLifestylePlan is string && data.aiLifestylePlan.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMealEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidDateKey(data.dateKey) &&
+             data.mealType in ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.simpleTip is string && data.simpleTip.size() <= 300 &&
+             isValidInt(data.calories, 0, 5000) &&
+             isValidNum(data.proteinG, 0, 500) &&
+             isValidNum(data.carbsG, 0, 500) &&
+             isValidNum(data.fatG, 0, 500) &&
+             isValidNum(data.fiberG, 0, 200) &&
+             isValidNum(data.sugarG, 0, 300) &&
+             data.healthRating in ['GOOD', 'OK', 'LIMIT'] &&
+             data.portionLabel is string && data.portionLabel.size() <= 80 &&
+             isValidNum(data.portionMultiplier, 0.25, 5.0) &&
+             data.source in ['SCAN', 'VOICE', 'QUICK'] &&
+             data.foodEmoji is string && data.foodEmoji.size() <= 16 &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 120000)) &&
+             (!('safetyVerdict' in data) || data.safetyVerdict in ['GREAT', 'MODERATE', 'CAREFUL']) &&
+             (!('potentialIssues' in data) || (data.potentialIssues is list && data.potentialIssues.size() <= 5)) &&
+             (!('skinHairBenefit' in data) || (data.skinHairBenefit is string && data.skinHairBenefit.size() <= 240)) &&
+             (!('lifestyleTip' in data) || (data.lifestyleTip is string && data.lifestyleTip.size() <= 240)) &&
+             (!('recipeNote' in data) || (data.recipeNote is string && data.recipeNote.size() <= 300)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyLog(data, userId, dateKey) {
+      return data.userId is string && data.userId == userId &&
+             isValidDateKey(data.dateKey) && data.dateKey == dateKey &&
+             isValidInt(data.waterGlasses, 0, 30) &&
+             isValidInt(data.walkMinutes, 0, 600) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFavoriteFood(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             isValidInt(data.calories, 0, 5000) &&
+             isValidNum(data.proteinG, 0, 500) &&
+             isValidNum(data.carbsG, 0, 500) &&
+             isValidNum(data.fatG, 0, 500) &&
+             data.healthRating in ['GOOD', 'OK', 'LIMIT'] &&
+             data.portionLabel is string && data.portionLabel.size() <= 80 &&
+             data.foodEmoji is string && data.foodEmoji.size() <= 16 &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 120000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 1. User Profile & Goals
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'dailyCalorieGoal', 'dailyWaterGoal',
+                         'dailyProteinGoal', 'dailyCarbsGoal', 'dailyFatGoal',
+                         'voiceReadoutEnabled', 'simpleModeEnabled', 'preferredGoal',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'dailyCalorieGoal', 'dailyWaterGoal',
+                         'dailyProteinGoal', 'dailyCarbsGoal', 'dailyFatGoal',
+                         'voiceReadoutEnabled', 'simpleModeEnabled', 'preferredGoal',
+                         'currentWeightKg', 'targetWeightKg',
+                         'healthProfileCompleted', 'ageYears', 'heightCm',
+                         'biologicalSex', 'activityLevel', 'healthConditions',
+                         'skinGoals', 'hairGoals', 'sleepHours', 'stressLevel',
+                         'aiHealthSummary', 'aiLifestylePlan',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'dailyCalorieGoal', 'dailyWaterGoal',
+                         'dailyProteinGoal', 'dailyCarbsGoal', 'dailyFatGoal',
+                         'voiceReadoutEnabled', 'simpleModeEnabled', 'preferredGoal',
+                         'currentWeightKg', 'targetWeightKg',
+                         'healthProfileCompleted', 'ageYears', 'heightCm',
+                         'biologicalSex', 'activityLevel', 'healthConditions',
+                         'skinGoals', 'hairGoals', 'sleepHours', 'stressLevel',
+                         'aiHealthSummary', 'aiLifestylePlan',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Meal Entries Subcollection
+      match /meals/{mealId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(mealId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(mealId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'mealType', 'name', 'simpleTip',
+                           'calories', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG',
+                           'healthRating', 'portionLabel', 'portionMultiplier',
+                           'source', 'foodEmoji', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'mealType', 'name', 'simpleTip',
+                           'calories', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG',
+                           'healthRating', 'portionLabel', 'portionMultiplier',
+                           'source', 'foodEmoji', 'imageBase64',
+                           'safetyVerdict', 'potentialIssues', 'skinHairBenefit',
+                           'lifestyleTip', 'recipeNote',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMealEntry(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(mealId) &&
+                         isValidMealEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateKey', 'mealType', 'name', 'simpleTip',
+                           'calories', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG',
+                           'healthRating', 'portionLabel', 'portionMultiplier',
+                           'foodEmoji', 'imageBase64',
+                           'safetyVerdict', 'potentialIssues', 'skinHairBenefit',
+                           'lifestyleTip', 'recipeNote',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(mealId);
+      }
+
+      // 3. Daily Water & Activity Logs Subcollection
+      match /dailyLogs/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidDateKey(dateKey);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidDateKey(dateKey) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'waterGlasses', 'walkMinutes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'waterGlasses', 'walkMinutes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyLog(incoming(), userId, dateKey);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidDateKey(dateKey) &&
+                         isValidDailyLog(incoming(), userId, dateKey) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'waterGlasses', 'walkMinutes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidDateKey(dateKey);
+      }
+
+      // 4. One-Tap Favorite Foods Subcollection
+      match /favorites/{favId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(favId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(favId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'calories', 'proteinG', 'carbsG', 'fatG',
+                           'healthRating', 'portionLabel', 'foodEmoji', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'calories', 'proteinG', 'carbsG', 'fatG',
+                           'healthRating', 'portionLabel', 'foodEmoji', 'imageBase64', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFavoriteFood(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(favId) &&
+                         isValidFavoriteFood(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'calories', 'proteinG', 'carbsG', 'fatG',
+                           'healthRating', 'portionLabel', 'foodEmoji', 'imageBase64', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(favId);
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">SnapCal</string>
+    <string name="welcome_subtitle">Snap a photo. Hear your calories.</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="hear_intro">Hear How It Works</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_progress">Chart</string>
+    <string name="nav_settings">Goals</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="pick_photo">Pick Photo</string>
+    <string name="speak_food">Speak Food</string>
+    <string name="save_meal">Save Meal</string>
+    <string name="health_good">Good</string>
+    <string name="health_ok">Medium</string>
+    <string name="health_limit">Limit</string>
+</resources>

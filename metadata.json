@@ -1,0 +1,6 @@
+{
+  "name": "SnapCal",
+  "description": "Visual food calorie scanner with voice readout, traffic-light health ratings, portion guides, water tracking, and daily goals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

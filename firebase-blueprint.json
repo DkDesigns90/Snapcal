@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User nutrition goals and accessibility preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "displayName": { "type": "string", "description": "Short friendly display name" },
+        "dailyCalorieGoal": { "type": "integer", "description": "Daily calorie target (800-6000)" },
+        "dailyWaterGoal": { "type": "integer", "description": "Daily water glass target (1-20)" },
+        "dailyProteinGoal": { "type": "integer", "description": "Daily protein target in grams" },
+        "dailyCarbsGoal": { "type": "integer", "description": "Daily carbs target in grams" },
+        "dailyFatGoal": { "type": "integer", "description": "Daily fat target in grams" },
+        "voiceReadoutEnabled": { "type": "boolean", "description": "Enable spoken readout of calories and tips" },
+        "simpleModeEnabled": { "type": "boolean", "description": "Enable extra-simple icon-first UI mode" },
+        "preferredGoal": { "type": "string", "enum": ["LOSE", "KEEP", "GAIN"], "description": "Primary body goal" },
+        "currentWeightKg": { "type": "number", "description": "Current weight in kilograms" },
+        "targetWeightKg": { "type": "number", "description": "Target weight in kilograms" },
+        "healthProfileCompleted": { "type": "boolean", "description": "Whether user completed health data onboarding" },
+        "ageYears": { "type": "integer", "description": "User age in years (10-120)" },
+        "heightCm": { "type": "integer", "description": "User height in centimeters (100-250)" },
+        "biologicalSex": { "type": "string", "enum": ["MALE", "FEMALE", "OTHER"], "description": "Sex used for BMR calculation" },
+        "activityLevel": { "type": "string", "enum": ["LOW", "LIGHT", "ACTIVE", "VERY_ACTIVE"], "description": "Daily movement level" },
+        "healthConditions": { "type": "array", "items": { "type": "string" }, "description": "Selected disease care, health, and diet tags (max 16)" },
+        "skinGoals": { "type": "array", "items": { "type": "string" }, "description": "Selected skin care goals (max 8)" },
+        "hairGoals": { "type": "array", "items": { "type": "string" }, "description": "Selected hair care goals (max 8)" },
+        "sleepHours": { "type": "number", "description": "Typical nightly sleep hours (2-16)" },
+        "stressLevel": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Daily stress level" },
+        "aiHealthSummary": { "type": "string", "description": "Personalized short AI wellness summary" },
+        "aiLifestylePlan": { "type": "string", "description": "Personalized AI skin, hair, and healthy lifestyle plan" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "dailyCalorieGoal",
+        "dailyWaterGoal",
+        "dailyProteinGoal",
+        "dailyCarbsGoal",
+        "dailyFatGoal",
+        "voiceReadoutEnabled",
+        "simpleModeEnabled",
+        "preferredGoal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MealEntry": {
+      "title": "MealEntry",
+      "description": "A logged meal with calories, macros, and traffic-light health rating",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "dateKey": { "type": "string", "description": "Local date string YYYY-MM-DD" },
+        "mealType": { "type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"] },
+        "name": { "type": "string", "description": "Simple food name" },
+        "simpleTip": { "type": "string", "description": "Short easy-to-hear nutrition tip" },
+        "calories": { "type": "integer", "description": "Estimated kcal" },
+        "proteinG": { "type": "number", "description": "Protein in grams" },
+        "carbsG": { "type": "number", "description": "Carbohydrates in grams" },
+        "fatG": { "type": "number", "description": "Fat in grams" },
+        "fiberG": { "type": "number", "description": "Fiber in grams" },
+        "sugarG": { "type": "number", "description": "Sugar in grams" },
+        "healthRating": { "type": "string", "enum": ["GOOD", "OK", "LIMIT"] },
+        "portionLabel": { "type": "string", "description": "Visual portion description e.g. 1 bowl (2 fists)" },
+        "portionMultiplier": { "type": "number", "description": "Portion scale factor (0.25-5.0)" },
+        "source": { "type": "string", "enum": ["SCAN", "VOICE", "QUICK"] },
+        "foodEmoji": { "type": "string", "description": "Visual food emoji symbol" },
+        "imageBase64": { "type": "string", "description": "Optional compressed JPEG meal photo thumbnail (Base64, <= 120000 chars)" },
+        "safetyVerdict": { "type": "string", "enum": ["GREAT", "MODERATE", "CAREFUL"], "description": "Personalized food safety verdict for user profile" },
+        "potentialIssues": { "type": "array", "items": { "type": "string" }, "description": "Short alerts of possible disease, skin, or hair issues (max 5)" },
+        "skinHairBenefit": { "type": "string", "description": "Short note on how this meal supports skin or hair wellness" },
+        "lifestyleTip": { "type": "string", "description": "Short healthy lifestyle habit tip to follow with this meal" },
+        "recipeNote": { "type": "string", "description": "Detected recipe and cooking ingredients breakdown note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "mealType",
+        "name",
+        "simpleTip",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "fiberG",
+        "sugarG",
+        "healthRating",
+        "portionLabel",
+        "portionMultiplier",
+        "source",
+        "foodEmoji",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Daily water glasses and walking minutes counter",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string", "description": "YYYY-MM-DD" },
+        "waterGlasses": { "type": "integer", "description": "Water glasses logged (0-30)" },
+        "walkMinutes": { "type": "integer", "description": "Walking/active minutes logged (0-600)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "dateKey", "waterGlasses", "walkMinutes", "createdAt", "updatedAt"]
+    },
+    "FavoriteFood": {
+      "title": "FavoriteFood",
+      "description": "One-tap favorite food item for fast logging",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "calories": { "type": "integer" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "healthRating": { "type": "string", "enum": ["GOOD", "OK", "LIMIT"] },
+        "portionLabel": { "type": "string" },
+        "foodEmoji": { "type": "string" },
+        "imageBase64": { "type": "string", "description": "Optional compressed JPEG meal photo thumbnail (Base64, <= 120000 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "healthRating",
+        "portionLabel",
+        "foodEmoji",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user nutrition goals and accessibility preferences"
+    },
+    "/users/{userId}/meals/{mealId}": {
+      "schema": { "$ref": "#/entities/MealEntry" },
+      "description": "User's scanned, spoken, or quick-added meal entries"
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "User's daily water and walk minutes counters"
+    },
+    "/users/{userId}/favorites/{favId}": {
+      "schema": { "$ref": "#/entities/FavoriteFood" },
+      "description": "User's one-tap saved favorite meals"
+    }
+  }
+}
